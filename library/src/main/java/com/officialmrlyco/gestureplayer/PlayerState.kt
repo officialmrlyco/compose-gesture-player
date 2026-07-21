@@ -17,6 +17,9 @@ data class PlayerUiState(
     val areControlsVisible: Boolean = true,
     val activeGesture: ActiveGestureMode = ActiveGestureMode.NONE,
     val doubleTapSide: DoubleTapSide = DoubleTapSide.NONE,
+    val isLocked: Boolean = false,
+    val playbackSpeed: Float = 1.0f,
+    val hasAvailableTracks: Boolean = false,
     val errorMessage: String? = null
 ) {
     val isError: Boolean get() = errorMessage != null

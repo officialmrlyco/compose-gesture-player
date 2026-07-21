@@ -11,6 +11,7 @@ import kotlin.math.abs
  * horizontal drags (timeline scrubbing), double-taps (fast-forward/rewind), and single-taps.
  */
 fun Modifier.playerGestureDetector(
+    isLocked: Boolean,
     onSingleTap: () -> Unit,
     onDoubleTapLeft: () -> Unit,
     onDoubleTapRight: () -> Unit,
@@ -19,10 +20,11 @@ fun Modifier.playerGestureDetector(
     onSeekDrag: (deltaMs: Long) -> Unit,
     onGestureEnd: () -> Unit
 ): Modifier = this
-    .pointerInput(Unit) {
+    .pointerInput(isLocked) {
         detectTapGestures(
             onTap = { onSingleTap() },
             onDoubleTap = { offset ->
+                if (isLocked) return@detectTapGestures
                 val halfWidth = size.width / 2f
                 if (offset.x < halfWidth) {
                     onDoubleTapLeft()
@@ -32,12 +34,13 @@ fun Modifier.playerGestureDetector(
             }
         )
     }
-    .pointerInput(Unit) {
+    .pointerInput(isLocked) {
         detectDragGestures(
             onDragStart = { },
             onDragEnd = { onGestureEnd() },
             onDragCancel = { onGestureEnd() },
             onDrag = { change, dragAmount ->
+                if (isLocked) return@detectDragGestures
                 change.consume()
                 val width = size.width.toFloat()
                 val height = size.height.toFloat()

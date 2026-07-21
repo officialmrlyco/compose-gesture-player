@@ -15,6 +15,10 @@ A high-performance, standalone **Jetpack Compose + Media3 ExoPlayer library** th
 - ⏩ **Double-Tap Seek**: Double-tap left/right screen half to rewind (-10s) or fast-forward (+10s) with animated ripple feedback.
 - ⏱️ **Horizontal Seek Drag**: Drag anywhere across the player for high-precision timeline scrubbing.
 - 📐 **Aspect Ratio Modes**: Toggle seamlessly between `Fit` (letterbox), `Crop` (zoom), and `Stretch` (fill).
+- 🔒 **Lock Screen Mode (Anti-Touch)**: Disable all touch gestures and controls to prevent accidental interruptions.
+- 🏎️ **Playback Speed Cycler**: Easily switch playback speeds (0.5x, 1x, 1.25x, 1.5x, 2x).
+- 🖼️ **Picture-in-Picture (PiP)**: Built-in trigger to enter Android's native PiP mode and automatically hide controls.
+- ⏱️ **Customizable Timeout**: Configure the auto-hide delay for controls (`controlsTimeoutMs`).
 - 🛡️ **Fail-Safe Recovery**: Gracefully handles network drops or invalid stream URLs with a clean, retriable error screen.
 - 🎨 **Pure-Black Aesthetics**: Designed in pure `#000000` dark theme with brand customizable accent colors.
 
@@ -44,7 +48,7 @@ Add the dependency to your module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.officialmrlyco:compose-gesture-player:1.0.0")
+    implementation("com.github.officialmrlyco:compose-gesture-player:1.1.0")
 
     // Media3 ExoPlayer dependencies
     implementation("androidx.media3:media3-exoplayer:1.2.1")

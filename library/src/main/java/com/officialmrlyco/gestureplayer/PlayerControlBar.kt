@@ -37,7 +37,11 @@ fun PlayerControlBar(
     brandAccent: Color = Color(0xFFFF1744),
     onPlayPauseToggle: () -> Unit,
     onSeekPosition: (Long) -> Unit,
-    onScaleModeToggle: () -> Unit
+    onScaleModeToggle: () -> Unit,
+    onLockToggle: () -> Unit,
+    onSpeedClick: () -> Unit,
+    onTracksClick: () -> Unit,
+    onPipClick: () -> Unit
 ) {
     AnimatedVisibility(
         visible = uiState.areControlsVisible && !uiState.isError,
@@ -77,6 +81,23 @@ fun PlayerControlBar(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    // Lock Button
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .background(Color(0x33FFFFFF), CircleShape)
+                            .clickable { onLockToggle() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (uiState.isLocked) "🔓" else "🔒",
+                            color = Color.White,
+                            fontSize = 14.sp
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
                     // Play / Pause Button
                     Box(
                         modifier = Modifier
@@ -103,6 +124,58 @@ fun PlayerControlBar(
                     )
 
                     Spacer(modifier = Modifier.weight(1f))
+
+                    // Speed Toggle
+                    Box(
+                        modifier = Modifier
+                            .background(Color(0x33FFFFFF), RoundedCornerShape(8.dp))
+                            .clickable { onSpeedClick() }
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = "${uiState.playbackSpeed}x",
+                            color = Color.White,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    // Tracks Toggle (if available)
+                    if (uiState.hasAvailableTracks) {
+                        Box(
+                            modifier = Modifier
+                                .background(Color(0x33FFFFFF), RoundedCornerShape(8.dp))
+                                .clickable { onTracksClick() }
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = "CC",
+                                color = Color.White,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+
+                    // PiP Button
+                    Box(
+                        modifier = Modifier
+                            .background(Color(0x33FFFFFF), RoundedCornerShape(8.dp))
+                            .clickable { onPipClick() }
+                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = "PiP",
+                            color = Color.White,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
 
                     // Video Aspect Ratio Scale Toggle (Fit / Crop / Stretch)
                     Box(

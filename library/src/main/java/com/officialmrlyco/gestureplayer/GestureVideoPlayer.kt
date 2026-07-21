@@ -31,6 +31,10 @@ import androidx.media3.ui.PlayerView
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+import android.app.PictureInPictureParams
+import android.os.Build
+import androidx.media3.common.PlaybackParameters
+
 /**
  * Drop-in Jetpack Compose video player with YouTube/VLC-style touch gestures.
  *
@@ -38,6 +42,7 @@ import kotlinx.coroutines.launch
  * @param modifier Layout modifier
  * @param brandAccent Primary brand color for HUD progress bars and controls (default `#FF1744`)
  * @param autoPlay Whether playback starts automatically when loaded
+ * @param controlsTimeoutMs Time in ms before controls auto-hide (default 3000ms)
  * @param onError Optional error callback
  */
 @OptIn(UnstableApi::class)
@@ -47,6 +52,7 @@ fun GestureVideoPlayer(
     modifier: Modifier = Modifier,
     brandAccent: Color = Color(0xFFFF1744),
     autoPlay: Boolean = true,
+    controlsTimeoutMs: Long = 3000L,
     onError: ((String) -> Unit)? = null
 ) {
     val context = LocalContext.current
@@ -64,15 +70,15 @@ fun GestureVideoPlayer(
         }
     }
 
-    // Auto-hide controls after 3 seconds of inactivity
-    LaunchedEffect(uiState.areControlsVisible) {
-        if (uiState.areControlsVisible) {
-            delay(3000L)
+    // Auto-hide controls after inactivity timeout
+    LaunchedEffect(uiState.areControlsVisible, controlsTimeoutMs) {
+        if (uiState.areControlsVisible && controlsTimeoutMs > 0) {
+            delay(controlsTimeoutMs)
             uiState = uiState.copy(areControlsVisible = false)
         }
     }
 
-    // Periodically update current playback position
+    // Periodically update current playback position and PiP state
     LaunchedEffect(exoPlayer) {
         while (true) {
             if (exoPlayer.isPlaying) {
@@ -81,6 +87,11 @@ fun GestureVideoPlayer(
                     durationMs = exoPlayer.duration.coerceAtLeast(0L),
                     isBuffering = false
                 )
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && activity?.isInPictureInPictureMode == true) {
+                if (uiState.areControlsVisible) {
+                    uiState = uiState.copy(areControlsVisible = false)
+                }
             }
             delay(500L)
         }
@@ -125,6 +136,7 @@ fun GestureVideoPlayer(
             .fillMaxSize()
             .background(Color.Black)
             .playerGestureDetector(
+                isLocked = uiState.isLocked,
                 onSingleTap = {
                     uiState = uiState.copy(areControlsVisible = !uiState.areControlsVisible)
                 },
@@ -234,6 +246,30 @@ fun GestureVideoPlayer(
             },
             onScaleModeToggle = {
                 uiState = uiState.copy(scaleMode = uiState.scaleMode.next())
+            },
+            onLockToggle = {
+                uiState = uiState.copy(isLocked = !uiState.isLocked)
+            },
+            onSpeedClick = {
+                val newSpeed = when (uiState.playbackSpeed) {
+                    1.0f -> 1.25f
+                    1.25f -> 1.5f
+                    1.5f -> 2.0f
+                    2.0f -> 0.5f
+                    0.5f -> 1.0f
+                    else -> 1.0f
+                }
+                exoPlayer.setPlaybackParameters(PlaybackParameters(newSpeed))
+                uiState = uiState.copy(playbackSpeed = newSpeed)
+            },
+            onTracksClick = {
+                // Not fully implemented in this iteration, requires complex TrackSelectionDialog
+                // For now, this is a placeholder where a bottom sheet would trigger.
+            },
+            onPipClick = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    activity?.enterPictureInPictureMode(PictureInPictureParams.Builder().build())
+                }
             }
         )
     }
