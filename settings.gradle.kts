@@ -15,3 +15,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "compose-gesture-player"
 include(":library")
+include(":core-gestures")
+include(":ui-animations")
+include(":player-exoplayer")

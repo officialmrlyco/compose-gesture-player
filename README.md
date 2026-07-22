@@ -6,11 +6,37 @@
 
 A high-performance, standalone **Jetpack Compose + Media3 ExoPlayer library** that equips Android video players with YouTube/VLC-style touch gestures, glassmorphism HUD toasts, and aspect ratio scaling.
 
+## 👆 The Universal Gesture SDK (New!)
+
+We have completely overhauled the architecture to move beyond a simple ExoPlayer wrapper. `compose-gesture-player` is now a massive, multi-module **Universal Interaction Framework** for Jetpack Compose!
+
+### 1. The Universal Modifier
+You can now attach the intelligent gesture engine to **ANY** Compose component (Images, PDFs, AR Canvases, Video Players) using a single modifier:
+```kotlin
+Modifier.mediaGestures(gestureEngine)
+```
+
+### 2. The Plugin Ecosystem
+Don't want to build gestures from scratch? Swap out your entire UX paradigm with a single line of code!
+*   **`YouTubeGesturesPlugin`**: Adds double-tap to seek, vertical swipe for volume/brightness.
+*   **`TikTokGesturesPlugin`**: Adds vertical swipe to scroll feeds, single tap to pause, double tap to like.
+
+### 3. The Overlay Framework
+No more Z-indexing nightmares. The SDK includes a strict `OverlayFramework` that intelligently layers:
+1.  **Media Layer** (ExoPlayer, Image)
+2.  **Gesture Interceptor Layer**
+3.  **Animations Layer** (Physics-based Seek Ripples)
+4.  **Controls Layer** (Material 3 or Minimal Themes)
+5.  **Interactive Layer** (Live Chat, Quizzes, Ads)
+
+### 4. Player Agnostic
+ExoPlayer is now completely hidden behind the `GesturePlayerController` interface in the `:player-exoplayer` module. Want to swap to VLC or Media3 in the future? Your gesture and UI code won't have to change at all!
+
 ---
 
-## ⚡ Key Features
+## 🚀 Quick Start
 
-- 🔊 **Right-Side Vertical Drag**: Smooth system volume control with live percentage HUD.
+## ⚡ Key Features
 - 💡 **Left-Side Vertical Drag**: Smooth screen brightness adjustment with live percentage HUD.
 - ⏩ **Double-Tap Seek**: Double-tap left/right screen half to rewind (-10s) or fast-forward (+10s) with animated ripple feedback.
 - ⏱️ **Horizontal Seek Drag**: Drag anywhere across the player for high-precision timeline scrubbing.
